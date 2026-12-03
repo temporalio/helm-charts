@@ -430,6 +430,25 @@ Reference: <https://docs.temporal.io/references/web-ui-server-env-vars>
 
 The frontend and internal-frontend Deployments default to a `tcpSocket` readinessProbe, which works regardless of whether TLS is configured. If you are not using TLS and want a richer health check, you can opt into a gRPC probe by uncommenting the example block at `server.frontend.readinessProbe` (or `server.internal-frontend.readinessProbe`) in `values.yaml`. gRPC probes are not compatible with TLS — see [kubernetes/enhancements#4939](https://github.com/kubernetes/enhancements/issues/4939).
 
+### Namespace search attributes
+
+Each entry in `server.config.namespaces.namespace` can list custom search attributes, which the namespace-setup Job creates with `temporal operator search-attribute create` after the namespace exists:
+
+```yaml
+server:
+  config:
+    namespaces:
+      create: true
+      namespace:
+        - name: default
+          retention: 3d
+          searchAttributes:
+            CustomerId: Keyword
+            OrderTotal: Double
+```
+
+The Job runs on every install and upgrade. Attributes that already exist with the same type are left alone; one that exists with a different type fails the Job. Removing an attribute from the list does not delete it from the namespace.
+
 ### Admin tools and namespace creation: which frontend they use
 
 The admin tools Deployment and the namespace-setup Job (`server.config.namespaces.create`) are `temporal` CLI clients. When `server.internal-frontend` is enabled, both connect to the **internal-frontend** by default. The internal-frontend is intended for Temporal's own internal nodes and grants admin access without going through an external Authorizer/ClaimMapper, which is convenient for these admin operations. When the internal-frontend is not enabled, they connect to the external frontend.
