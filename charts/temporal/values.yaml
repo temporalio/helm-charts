@@ -312,6 +312,12 @@ server:
       namespace:
         - name: default
           retention: 3d
+          # Custom search attributes to create on the namespace, as name: type
+          # (Keyword, Text, Int, Double, Bool, Datetime or KeywordList).
+          # Attributes that already exist with the same type are left alone;
+          # removing one from this list does not delete it.
+          # searchAttributes:
+          #   CustomerId: Keyword
   frontend:
     enabled: true
     image: {}

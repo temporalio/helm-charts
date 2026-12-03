@@ -99,6 +99,40 @@ tests:
       - equal:
           path: spec.template.spec.initContainers[1].args[0]
           value: temporal operator namespace describe -n dummy_ns || temporal operator namespace create -n dummy_ns --retention 1d
+  - it: creates search attributes after the namespace when searchAttributes is set
+    set:
+      server:
+        config:
+          namespaces:
+            create: true
+            namespace:
+              - name: default
+                retention: 3d
+                searchAttributes:
+                  WorkspaceId: Keyword
+                  Amount: Double
+              - name: other
+    asserts:
+      # Attributes are rendered in sorted order.
+      - equal:
+          path: spec.template.spec.initContainers[0].args[0]
+          value: temporal operator namespace describe -n default || temporal operator namespace create -n default --retention 3d && temporal operator search-attribute create -n default --name Amount --type Double --name WorkspaceId --type Keyword
+      - equal:
+          path: spec.template.spec.initContainers[1].args[0]
+          value: temporal operator namespace describe -n other || temporal operator namespace create -n other
+  - it: does not create search attributes when searchAttributes is empty
+    set:
+      server:
+        config:
+          namespaces:
+            create: true
+            namespace:
+              - name: default
+                searchAttributes: {}
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].args[0]
+          value: temporal operator namespace describe -n default || temporal operator namespace create -n default
   - it: sets TEMPORAL_ADDRESS to the frontend service by default
     set:
       server:
