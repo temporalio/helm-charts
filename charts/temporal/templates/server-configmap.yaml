@@ -27,6 +27,11 @@ data:
     persistence:
       {{- include "temporal.persistence.filterConfig" $server.config.persistence | nindent 6 }}
 
+    {{- with $server.config.visibility }}
+    visibility:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+
     global:
       membership:
         name: temporal

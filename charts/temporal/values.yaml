@@ -285,6 +285,19 @@ server:
         #   sql:
         #     pluginName: postgres12
         #     ...
+    # Top-level visibility config, passed through to the server as-is.
+    # persistenceCustomSearchAttributes controls how many pre-allocated
+    # custom search attributes (Keyword01, Int01, ...) the server seeds into
+    # cluster metadata on startup (Temporal v1.30+); 0 disables the pool.
+    # visibility:
+    #   persistenceCustomSearchAttributes:
+    #     Keyword: 0
+    #     Int: 0
+    #     Double: 0
+    #     Datetime: 0
+    #     Bool: 0
+    #     Text: 0
+    #     KeywordList: 0
     metrics:
       # Additional tags to be added to Prometheus metrics
       tags: {}
