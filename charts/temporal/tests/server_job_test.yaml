@@ -921,3 +921,50 @@ tests:
             - create-database
             - --defaultdb
             - defaultdb
+  - it: runs create-index for Elasticsearch by default
+    set:
+      server:
+        config:
+          persistence:
+            datastores:
+              default:
+                sql:
+                  pluginName: mysql8
+                  connectAddr: "temporal-persistence:3306"
+                  databaseName: temporal
+              visibility:
+                elasticsearch:
+                  version: v7
+                  url:
+                    scheme: http
+                    host: "elasticsearch:9200"
+                  indices:
+                    visibility: temporal_visibility_v1
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[?(@.name=="manage-schema-visibility-store")].args[0]
+          value: 'temporal-elasticsearch-tool update-schema --index "" && temporal-elasticsearch-tool create-index && temporal-elasticsearch-tool update-schema --index "$ES_VISIBILITY_INDEX"'
+  - it: skips create-index for Elasticsearch when createIndex is false
+    set:
+      server:
+        config:
+          persistence:
+            datastores:
+              default:
+                sql:
+                  pluginName: mysql8
+                  connectAddr: "temporal-persistence:3306"
+                  databaseName: temporal
+              visibility:
+                elasticsearch:
+                  createIndex: false
+                  version: v7
+                  url:
+                    scheme: http
+                    host: "elasticsearch:9200"
+                  indices:
+                    visibility: temporal_visibility_v1
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[?(@.name=="manage-schema-visibility-store")].args[0]
+          value: 'temporal-elasticsearch-tool update-schema --index "" && temporal-elasticsearch-tool update-schema --index "$ES_VISIBILITY_INDEX"'
