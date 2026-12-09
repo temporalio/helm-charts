@@ -25,6 +25,8 @@ renders defaults:
         type: RollingUpdate
       template:
         metadata:
+          annotations:
+            checksum/config: f28b377f512d5da7eeda6f4e17de40d49c80100fe98aad01aad05aff8defbdaf
           labels:
             app.kubernetes.io/instance: temporal-proxy
             app.kubernetes.io/managed-by: Helm
