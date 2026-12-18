@@ -196,8 +196,38 @@ tests:
           path: spec.template.spec.tolerations
       - notExists:
           path: spec.template.spec.imagePullSecrets
-      - notExists:
+      - equal:
           path: spec.template.metadata.annotations
+          value:
+            checksum/config: f28b377f512d5da7eeda6f4e17de40d49c80100fe98aad01aad05aff8defbdaf
+
+  - it: updates checksum/config annotation when config changes
+    set:
+      config:
+        upstreams:
+          - name: default
+            hostPort: other-host:7233
+        routing:
+          default: default
+    asserts:
+      - matchRegex:
+          path: spec.template.metadata.annotations["checksum/config"]
+          pattern: ^[0-9a-f]{64}$
+      - notEqual:
+          path: spec.template.metadata.annotations["checksum/config"]
+          value: f28b377f512d5da7eeda6f4e17de40d49c80100fe98aad01aad05aff8defbdaf
+
+  - it: preserves podAnnotations alongside config checksum
+    set:
+      podAnnotations:
+        example.com/custom: "yes"
+    asserts:
+      - matchRegex:
+          path: spec.template.metadata.annotations["checksum/config"]
+          pattern: ^[0-9a-f]{64}$
+      - equal:
+          path: spec.template.metadata.annotations["example.com/custom"]
+          value: "yes"
 
   - it: renders optional blocks when set
     set:
