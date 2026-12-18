@@ -2,6 +2,28 @@ apiVersion: v1
 entries:
   temporal:
   - apiVersion: v2
+    appVersion: 1.33.0
+    created: "2026-12-18T00:17:17.670528232Z"
+    description: Temporal is a distributed, scalable, durable, and highly available
+      orchestration engine to execute asynchronous long-running business logic in
+      a scalable and resilient way.
+    digest: e384688040856592b76f52a7d35f1ea19de1ca3e1ceb7faba734e1054872b6b7
+    home: https://temporal.io/
+    keywords:
+    - temporal
+    - workflow
+    - orchestration
+    maintainers:
+    - name: temporalio
+      url: https://temporal.io/
+    name: temporal
+    sources:
+    - https://github.com/temporalio/temporal
+    type: application
+    urls:
+    - https://github.com/temporalio/helm-charts/releases/download/temporal-1.10.0/temporal-1.10.0.tgz
+    version: 1.10.0
+  - apiVersion: v2
     appVersion: 1.32.3
     created: "2026-12-08T03:31:52.450490184Z"
     description: Temporal is a distributed, scalable, durable, and highly available
@@ -2478,4 +2500,4 @@ entries:
     urls:
     - https://github.com/temporalio/helm-charts/releases/download/temporal-proxy-0.1.0-alpha1/temporal-proxy-0.1.0-alpha1.tgz
     version: 0.1.0-alpha1
-generated: "2026-12-08T03:31:52.450774048Z"
+generated: "2026-12-18T00:17:17.670806846Z"
