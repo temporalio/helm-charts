@@ -188,7 +188,7 @@ server:
       # Persistence configuration follows the raw Temporal server config format.
       # Driver is determined by which top-level key is present (cassandra vs sql).
       # For SQL stores, you can use either connectAddr: "host:port" or separate host/port fields.
-      # Helm-specific fields (existingSecret, secretKey, createDatabase, manageSchema, defaultDb) are stripped before rendering to server config.
+      # Helm-specific fields (existingSecret, secretKey, createDatabase, createIndex, manageSchema, defaultDb) are stripped before rendering to server config.
       datastores:
         default:
         # Example SQL configuration:
@@ -255,6 +255,8 @@ server:
         #   secretKey: password
         # Example Elasticsearch configuration:
         # elasticsearch:
+        #   createIndex: true  # set false when the index is created outside the chart, e.g. indices.visibility is an alias
+        #   manageSchema: true
         #   version: v7
         #   url:
         #     scheme: http

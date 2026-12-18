@@ -94,6 +94,7 @@ server:
 - Driver is determined by which key is present (`sql:`, `cassandra:`, or `elasticsearch:`)
 - **Helm-specific fields** (stripped before rendering to server config):
   - `createDatabase`: If `true`, the chart will create the database/keyspace if it doesn't exist (default: `true`)
+  - `createIndex`: Elasticsearch only. If `true`, the schema job runs `temporal-elasticsearch-tool create-index` for `indices.visibility` (default: `true`). Set it to `false` when the index is created outside the chart, for example when `indices.visibility` is an alias: `create-index` fails on an existing alias. The job then only updates the index template and the index mappings.
   - `manageSchema`: If `true`, the chart will run schema setup/upgrade jobs (default: `true`)
   - `defaultDb`: SQL only. Database `temporal-sql-tool create-database` connects to before creating `databaseName` (passed as `--defaultdb`). Needed when the instance has no default `postgres`/`mysql` database (for example Aiven or Citus).
   - `existingSecret`: Reference to an existing Kubernetes secret containing credentials (e.g., `temporal-db-secret`). If not set, the chart will create a new secret.

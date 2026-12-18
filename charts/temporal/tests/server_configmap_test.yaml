@@ -353,3 +353,41 @@ tests:
       - matchRegex:
           path: data['config_template.yaml']
           pattern: "prometheus:\\s+listenAddress: 0.0.0.0:9090"
+  - it: strips createIndex from the Elasticsearch store config
+    set:
+      server:
+        enabled: true
+        config:
+          persistence:
+            defaultStore: default
+            visibilityStore: visibility
+            numHistoryShards: 512
+            datastores:
+              default:
+                sql:
+                  pluginName: mysql8
+                  driverName: mysql8
+                  databaseName: temporal
+                  connectAddr: "mysql.example.com:3306"
+                  user: temporal_user
+                  password: "secret"
+              visibility:
+                elasticsearch:
+                  createIndex: false
+                  version: v7
+                  url:
+                    scheme: https
+                    host: "elasticsearch.example.com:9200"
+                  indices:
+                    visibility: temporal_visibility_v1
+    template: templates/server-configmap.yaml
+    documentSelector:
+      path: metadata.name
+      value: RELEASE-NAME-temporal-config
+    asserts:
+      - notMatchRegex:
+          path: data['config_template.yaml']
+          pattern: "createIndex:"
+      - matchRegex:
+          path: data['config_template.yaml']
+          pattern: "visibility: temporal_visibility_v1"
