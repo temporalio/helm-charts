@@ -14,3 +14,19 @@ tests:
     asserts:
       - notExists:
           path: spec.namespaceSelector
+  - it: honors a service opt-out when ServiceMonitors are enabled globally
+    set:
+      server.frontend.metrics.serviceMonitor.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 3
+  - it: honors a service opt-in when ServiceMonitors are disabled globally
+    set:
+      server.metrics.serviceMonitor.enabled: false
+      server.frontend.metrics.serviceMonitor.enabled: true
+    asserts:
+      - hasDocuments:
+          count: 1
+      - equal:
+          path: spec.selector.matchLabels["app.kubernetes.io/component"]
+          value: frontend
