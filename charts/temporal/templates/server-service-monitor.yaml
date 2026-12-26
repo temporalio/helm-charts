@@ -2,7 +2,11 @@
 {{- range $service := (list "frontend" "internal-frontend" "matching" "history" "worker") }}
 {{- $serviceValues := index $.Values.server $service }}
 {{- if $serviceValues.enabled }}
-{{- if (default $.Values.server.metrics.serviceMonitor.enabled $serviceValues.metrics.serviceMonitor.enabled) }}
+{{- $serviceMonitorEnabled := $serviceValues.metrics.serviceMonitor.enabled }}
+{{- if eq $serviceMonitorEnabled nil }}
+{{- $serviceMonitorEnabled = $.Values.server.metrics.serviceMonitor.enabled }}
+{{- end }}
+{{- if $serviceMonitorEnabled }}
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
