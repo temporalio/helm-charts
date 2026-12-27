@@ -620,7 +620,9 @@ By default, the schema Job uses [Helm hooks](https://helm.sh/docs/topics/charts_
 
 ArgoCD [maps Helm hooks to ArgoCD hooks](https://argo-cd.readthedocs.io/en/stable/user-guide/helm/) (`pre-install`/`pre-upgrade` → PreSync, `post-install`/`post-upgrade` → PostSync, `hook-weight` → sync-wave), so the default should work with ArgoCD. Caveats: ArgoCD cannot distinguish install from upgrade (every operation is a sync), and delete-policy follows [ArgoCD sync semantics](https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/) rather than Helm's per-hook lifecycle. If any ArgoCD-native hooks are defined, all Helm hooks are ignored.
 
-For explicit control, or when using Flux, Rancher or Terraform, set `useHelmHooks: false`.
+When `serviceAccount.create: true` (or per-component `serviceAccount.create: true`), the rendered ServiceAccount also includes `pre-install, pre-upgrade` hook annotations by default so it exists before hook-managed Jobs run. With ArgoCD, that hook causes the ServiceAccount to be deleted and recreated on every sync (`BeforeHookCreation`), assigning a new UID and breaking projected tokens for already-running pods (such as Istio sidecars or Kubernetes API clients). Set `serviceAccount.useHelmHooks: false` to render ServiceAccounts as regular resources instead; per-component ServiceAccounts inherit `serviceAccount.useHelmHooks` unless overridden on the component's own `serviceAccount.useHelmHooks`. On a first install with `serviceAccount.useHelmHooks: false`, either also set `schema.useHelmHooks: false` or give the schema Job its own hooked ServiceAccount (`schema.serviceAccount.create: true` and `schema.serviceAccount.useHelmHooks: true`) so the schema Job does not run before its ServiceAccount exists.
+
+For explicit control, or when using Flux, Rancher or Terraform, set `useHelmHooks: false` on `schema`, `server.config.namespaces`, and `serviceAccount`.
 
 ## Uninstalling
 
