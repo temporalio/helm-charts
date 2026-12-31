@@ -622,6 +622,8 @@ ArgoCD [maps Helm hooks to ArgoCD hooks](https://argo-cd.readthedocs.io/en/stabl
 
 For explicit control, or when using Flux, Rancher or Terraform, set `useHelmHooks: false`.
 
+If another deployment manages the database and schema, set `schema.skipIfNoWork: true` to omit an empty schema Job. This prevents GitOps tools from reporting a missing resource after Kubernetes cleans up a completed non-hook Job. The chart still renders the Job if any active store (including secondary visibility) requires `createDatabase` or `manageSchema`, or if `admintools.additionalInitContainers` is nonempty. Stores still need valid driver configurations and their defaults still apply. Only the YAML boolean `true` enables omission, not `"true"` or `--set-string`. The default is `false`. Namespace creation is independent of this setting.
+
 ## Uninstalling
 
 Note: Depending on how the persistence is configured, this may remove all of the Temporal data.
@@ -631,6 +633,8 @@ helm uninstall temporal
 ```
 
 ## Upgrading
+
+No values change is needed to keep the existing schema Job behavior, even when the Job has no work. Before enabling `schema.skipIfNoWork`, compare the rendered manifests with your previous release. An empty non-hook Job will leave the desired manifests and may be removed on upgrade or by GitOps pruning. Confirm that the other deployment has completed any required migrations before starting newer servers.
 
 To upgrade your cluster, upgrade your database schema (if the release includes schema changes), and then use `helm upgrade` command to perform a rolling upgrade of your installation.
 
