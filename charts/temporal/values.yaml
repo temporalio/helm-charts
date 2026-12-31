@@ -12,6 +12,14 @@ serviceAccount:
   # Uses `name` if set.
   # If `create: true` defaults to temporal.fullname, otherwise uses the namespace's default serviceAccount.
   name:
+  # Use Helm hooks (pre-install, pre-upgrade) so the ServiceAccount exists before hook-managed
+  # Jobs (such as the schema Job when schema.useHelmHooks is true) run.
+  # Set to false when deploying with ArgoCD (which maps Helm hooks to PreSync with
+  # BeforeHookCreation, deleting and recreating the ServiceAccount on every sync and invalidating
+  # running pods' projected tokens) or Flux/Rancher/Terraform. On a first install with
+  # serviceAccount.useHelmHooks: false, also set schema.useHelmHooks: false or configure a
+  # dedicated schema.serviceAccount with useHelmHooks: true.
+  useHelmHooks: true
   # extraAnnotations would let users add additional annotations
   extraAnnotations:
 additionalAnnotations: {}
@@ -376,6 +384,7 @@ server:
     # serviceAccount:
     #   create: false
     #   name: "frontend-service-account"
+    #   useHelmHooks: true # inherits serviceAccount.useHelmHooks when unset
     #   extraAnnotations: {}
   internal-frontend:
     # Enable this to create internal-frontend
