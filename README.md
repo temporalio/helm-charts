@@ -622,6 +622,14 @@ ArgoCD [maps Helm hooks to ArgoCD hooks](https://argo-cd.readthedocs.io/en/stabl
 
 When `serviceAccount.create: true` (or per-component `serviceAccount.create: true`), the rendered ServiceAccount also includes `pre-install, pre-upgrade` hook annotations by default so it exists before hook-managed Jobs run. With ArgoCD, that hook causes the ServiceAccount to be deleted and recreated on every sync (`BeforeHookCreation`), assigning a new UID and breaking projected tokens for already-running pods (such as Istio sidecars or Kubernetes API clients). Set `serviceAccount.useHelmHooks: false` to render ServiceAccounts as regular resources instead; per-component ServiceAccounts inherit `serviceAccount.useHelmHooks` unless overridden on the component's own `serviceAccount.useHelmHooks`. On a first install with `serviceAccount.useHelmHooks: false`, either also set `schema.useHelmHooks: false` or give the schema Job its own hooked ServiceAccount (`schema.serviceAccount.create: true` and `schema.serviceAccount.useHelmHooks: true`) so the schema Job does not run before its ServiceAccount exists.
 
+If you switch an existing Helm-managed release from hook-created ServiceAccounts (`useHelmHooks: true`) to regular managed resources (`useHelmHooks: false`), Helm will reject the upgrade until it owns the existing ServiceAccount. To adopt it in place without recreating the ServiceAccount (or disrupting running pods), add the Helm ownership metadata before running `helm upgrade` (the chart already sets `app.kubernetes.io/managed-by: Helm`):
+
+```bash
+kubectl annotate serviceaccount <service-account-name> -n <namespace> \
+  meta.helm.sh/release-name=<release-name> \
+  meta.helm.sh/release-namespace=<namespace>
+```
+
 For explicit control, or when using Flux, Rancher or Terraform, set `useHelmHooks: false` on `schema`, `server.config.namespaces`, and `serviceAccount`.
 
 ## Uninstalling
