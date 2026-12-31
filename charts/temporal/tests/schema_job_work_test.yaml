@@ -1,0 +1,106 @@
+suite: schema job work detection
+templates:
+  - server-job.yaml
+values:
+  - ../ci/postgres-values.yaml
+tests:
+  - it: preserves the empty hook by default
+    set: &externalStores
+      server.config.persistence.datastores.default.sql.createDatabase: false
+      server.config.persistence.datastores.default.sql.manageSchema: false
+      server.config.persistence.datastores.visibility.sql.createDatabase: false
+      server.config.persistence.datastores.visibility.sql.manageSchema: false
+    asserts:
+      - equal:
+          path: metadata.annotations["helm.sh/hook"]
+          value: pre-install,pre-upgrade
+  - it: preserves the empty ordinary Job by default
+    set:
+      <<: *externalStores
+      schema.useHelmHooks: false
+    asserts:
+      - hasDocuments:
+          count: 1
+  - it: omits an empty ordinary Job when requested
+    set: &noWork
+      <<: *externalStores
+      schema.skipIfNoWork: true
+      schema.useHelmHooks: false
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: omits an empty hook when requested
+    set:
+      <<: *noWork
+      schema.useHelmHooks: true
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: preserves the empty Job when skipping is disabled
+    set:
+      <<: *noWork
+      schema.skipIfNoWork: false
+    asserts:
+      - hasDocuments:
+          count: 1
+  - it: does not treat the string false as an opt-in
+    set:
+      <<: *noWork
+      schema.skipIfNoWork: "false"
+    asserts:
+      - hasDocuments:
+          count: 1
+  - it: requires boolean true rather than a string
+    set:
+      <<: *noWork
+      schema.skipIfNoWork: "true"
+    asserts:
+      - hasDocuments:
+          count: 1
+  - it: treats an empty init container list as no additional work
+    set:
+      <<: *noWork
+      admintools.additionalInitContainers: []
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: preserves database creation without migrations
+    set:
+      <<: *noWork
+      server.config.persistence.datastores.default.sql.createDatabase: true
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].name
+          value: create-default-store
+  - it: preserves visibility migrations without database creation
+    set:
+      <<: *noWork
+      server.config.persistence.datastores.visibility.sql.manageSchema: true
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].name
+          value: manage-schema-visibility-store
+  - it: honors the default migration setting on a named secondary visibility store
+    set:
+      <<: *noWork
+      server.config.persistence.secondaryVisibilityStore: search
+      server.config.persistence.datastores.search.elasticsearch:
+        url:
+          scheme: http
+          host: elasticsearch:9200
+        indices:
+          visibility: temporal_visibility
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].name
+          value: manage-schema-search-store
+  - it: preserves custom init containers even without store operations
+    set:
+      <<: *noWork
+      admintools.additionalInitContainers:
+        - name: prepare
+          image: busybox
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].name
+          value: prepare

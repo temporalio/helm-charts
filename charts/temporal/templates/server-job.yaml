@@ -1,3 +1,12 @@
+{{- $stores := include "temporal.persistence.eachStore" . | fromYaml -}}
+{{- $skipIfNoWork := deepEqual .Values.schema.skipIfNoWork true -}}
+{{- $renderJob := or (not $skipIfNoWork) (not (empty .Values.admintools.additionalInitContainers)) -}}
+{{- range $store := $stores -}}
+  {{- if or $store.config.createDatabase $store.config.manageSchema -}}
+    {{- $renderJob = true -}}
+  {{- end -}}
+{{- end -}}
+{{- if $renderJob }}
 {{- $jobName := ternary (printf "%s-schema" (include "temporal.fullname" $)) (include "temporal.componentname" (list $ (printf "schema-%s-%d" $.Chart.Version $.Release.Revision | replace "." "-" | replace "+" "-"))) $.Values.schema.useHelmHooks }}
 apiVersion: batch/v1
 kind: Job
@@ -40,7 +49,7 @@ spec:
         {{- with $.Values.admintools.additionalInitContainers }}
           {{- toYaml . | nindent 8 }}
         {{- end }}
-        {{- range $_, $store := (include "temporal.persistence.eachStore" $ | fromYaml) }}
+        {{- range $store := $stores }}
           {{- if $store.config.createDatabase }}
         - name: create-{{ $store.name }}-store
           image: "{{ $.Values.admintools.image.repository }}:{{ $.Values.admintools.image.tag }}"
@@ -178,3 +187,4 @@ spec:
             defaultMode: 0555
         {{- end }}
       {{- end }}
+{{- end }}

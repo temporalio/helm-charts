@@ -668,6 +668,9 @@ web:
   podDisruptionBudget: {}
   serviceAccount: {}
 schema:
+  # Set to boolean true to omit the Job when no store needs creation or migration
+  # and there are no custom init containers. Quoted strings do not opt in.
+  skipIfNoWork: false
   # Use Helm hooks to ensure schema setup completes before server pods start.
   # Set to false if using Flux, Rancher or Terraform.
   useHelmHooks: true
