@@ -101,3 +101,15 @@ tests:
           content:
             name: TEMPORAL_ADDRESS
             value: RELEASE-NAME-temporal-frontend:7233
+
+  - it: adds custom labels to the web service
+    template: templates/web-service.yaml
+    set:
+      web:
+        service:
+          labels:
+            team: platform
+    asserts:
+      - equal:
+          path: metadata.labels.team
+          value: platform
